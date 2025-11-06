@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TubeSift</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow-y: scroll;
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('Youtube.jpg');
+            background-size: cover;
+            background-position: center;
+            filter: blur(8px);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 80%;
+            text-align: center;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        label {
+            font-size: 18px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 15px 32px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 12px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+        }
+
+        img {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+        }
+
+        .accuracy-box {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-image"></div>
+    <div class="container">
+        <h1>TubeSift</h1>
+        <div class="input-group">
+            <!-- Form submission -->
+            <form id="youtube-form">
+                <!-- JavaScript submission -->
+                <label for="youtube_url">Enter YouTube Video URL:</label>
+                <input type="text" id="youtube_url" placeholder="https://www.youtube.com/watch?v=example" required>
+                <button type="submit" id="analyzeBtn">Analyze</button>
+            </form>
+        </div>
+
+        <div class="chart-container">
+            <h3>Sentiment Analysis Chart:</h3>
+            <img id="sentiment-chart" src="" alt="Sentiment Chart will be displayed here">
+        </div>
+
+        <div class="accuracy-box" id="accuracy-box">
+            <!-- Accuracy will be displayed here -->
+        </div>
+    </div>
+
+    <script>
+        // Event listener for form submission
+        document.getElementById("youtube-form").addEventListener("submit", function(event) {
+            event.preventDefault(); // Prevent form from submitting in the default way
+
+            const urlInput = document.getElementById("youtube_url").value;
+
+            // Send the YouTube URL directly to the backend
+            fetch("http://localhost:5000/analyze", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ youtube_url: urlInput }) // Send full URL
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Sentiment Analysis Result:", data);
+
+                const accuracyBox = document.getElementById("accuracy-box");
+                const sentimentChart = document.getElementById("sentiment-chart");
+
+                if (data.error) {
+                    sentimentChart.src = ""; // Clear chart if error
+                    accuracyBox.innerText = ""; // Clear accuracy
+                    alert(data.error);
+                } else {
+                    sentimentChart.src = "data:image/png;base64," + data.sentiment_image;
+                    accuracyBox.innerText = `Model Accuracy: ${data.accuracy.toFixed(2)}%`;
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("An error occurred while processing your request. Please try again later.");
+            });
+        });
+    </script>
+</body>
+</html>
